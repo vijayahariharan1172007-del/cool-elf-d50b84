@@ -1,0 +1,1 @@
+const {invokeVercel}=require('../adapter');const handler=require('../../api/register-master-group');exports.handler=(event)=>invokeVercel(handler,event);
