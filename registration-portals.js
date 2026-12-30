@@ -12,12 +12,12 @@ const ORDER=[
  ['meme','05','MEME & SLOGAN'],['poster-slogan','06','POSTER']
 ];
 const FALLBACK=[
- {key:'symposium-1',serial:'01',title:'SYMPOSIUM 1',description:'Register your verified Master ID for Symposium 1.',fee:100,team:true,requires_abstract:true,enabled:true},
- {key:'symposium-2',serial:'02',title:'SYMPOSIUM 2',description:'Register your verified Master ID for Symposium 2.',fee:100,team:true,requires_abstract:true,enabled:true},
- {key:'junior-quiz',serial:'03',title:'JUNIOR QUIZ',description:'Register your verified Master ID for Junior Quiz.',fee:50,team:true,requires_abstract:false,enabled:true},
- {key:'senior-quiz',serial:'04',title:'SENIOR QUIZ',description:'Register your verified Master ID for Senior Quiz.',fee:50,team:true,requires_abstract:false,enabled:true},
- {key:'meme',serial:'05',title:'MEME & SLOGAN',description:'Register your verified Master ID for Meme & Slogan.',fee:0,team:false,requires_abstract:true,enabled:true},
- {key:'poster-slogan',serial:'06',title:'POSTER',description:'Register your verified Master ID for Poster.',fee:0,team:false,requires_abstract:true,enabled:true}
+ {key:'symposium-1',serial:'01',title:'SYMPOSIUM 1',description:'Register with your verified participant details for Symposium 1.',fee:100,team:true,requires_abstract:true,enabled:true},
+ {key:'symposium-2',serial:'02',title:'SYMPOSIUM 2',description:'Register with your verified participant details for Symposium 2.',fee:100,team:true,requires_abstract:true,enabled:true},
+ {key:'junior-quiz',serial:'03',title:'JUNIOR QUIZ',description:'Register with your verified participant details for Junior Quiz.',fee:50,team:true,requires_abstract:false,enabled:true},
+ {key:'senior-quiz',serial:'04',title:'SENIOR QUIZ',description:'Register with your verified participant details for Senior Quiz.',fee:50,team:true,requires_abstract:false,enabled:true},
+ {key:'meme',serial:'05',title:'MEME & SLOGAN',description:'Register with your verified participant details for Meme & Slogan.',fee:0,team:false,requires_abstract:true,enabled:true},
+ {key:'poster-slogan',serial:'06',title:'POSTER',description:'Register with your verified participant details for Poster.',fee:0,team:false,requires_abstract:true,enabled:true}
 ];
 let events=[...FALLBACK],current=null,auth=null;
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
@@ -105,7 +105,7 @@ function renderEventChoices(){
 
 let eventDetailOverlay=null;
 function ensureEventDetailOverlay(){if(eventDetailOverlay)return eventDetailOverlay;eventDetailOverlay=document.createElement('div');eventDetailOverlay.className='event-detail-overlay registration-event-overlay';eventDetailOverlay.innerHTML='<div class="event-detail-shell"><button class="event-detail-close" type="button">×</button><div class="event-detail-orbit"><span></span><i></i></div><div class="event-detail-body"><p class="event-detail-eyebrow"></p><h2></h2><p class="event-detail-subtitle"></p><div class="event-detail-rule"></div><p class="event-detail-description"></p><div class="event-detail-grid"></div><div class="event-detail-points"></div><div class="event-detail-actions"><button class="event-detail-cta" type="button">CONTINUE TO REGISTRATION <span>›</span></button><button class="event-detail-back" type="button">CLOSE</button></div></div></div>';document.body.appendChild(eventDetailOverlay);const close=()=>{eventDetailOverlay.classList.remove('open');document.body.classList.remove('overlay-lock')};eventDetailOverlay.querySelector('.event-detail-close').onclick=close;eventDetailOverlay.querySelector('.event-detail-back').onclick=close;eventDetailOverlay.addEventListener('click',e=>{if(e.target===eventDetailOverlay)close()});eventDetailOverlay.querySelector('.event-detail-cta').onclick=()=>{const key=eventDetailOverlay.dataset.key;close();openEvent(key)};return eventDetailOverlay}
-function showEventDetails(key){const e=events.find(x=>x.key===key);if(!e)return;const o=ensureEventDetailOverlay();o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#36aaff');o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // '+(e.displayTitle||e.title);o.querySelector('h2').textContent=e.displayTitle||e.title;o.querySelector('.event-detail-subtitle').textContent=e.subtitle||'Event registration portal';o.querySelector('.event-detail-description').textContent=e.description||'Register with your verified Master ID.';o.querySelector('.event-detail-grid').innerHTML=[['FORMAT',e.team?'TEAM EVENT':'INDIVIDUAL EVENT'],['FEE',Number(e.fee||0)?'₹'+Number(e.fee).toLocaleString('en-IN'):'FREE'],['ABSTRACT',e.requires_abstract?'REQUIRED':'NOT REQUIRED'],['STATUS',e.enabled===false?'CLOSED':'OPEN']].map(x=>'<div class="detail-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');o.querySelector('.event-detail-points').innerHTML=(e.points||['Master ID verification','Registration confirmation']).map(x=>'<span><i>✦</i>'+esc(x)+'</span>').join('');o.classList.add('open');document.body.classList.add('overlay-lock')}
+function showEventDetails(key){const e=events.find(x=>x.key===key);if(!e)return;const o=ensureEventDetailOverlay();o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#36aaff');o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // '+(e.displayTitle||e.title);o.querySelector('h2').textContent=e.displayTitle||e.title;o.querySelector('.event-detail-subtitle').textContent=e.subtitle||'Event registration portal';o.querySelector('.event-detail-description').textContent=e.description||'Register with your verified Master ID.';o.querySelector('.event-detail-grid').innerHTML=[['FORMAT',e.team?'TEAM EVENT':'INDIVIDUAL EVENT'],['FEE',Number(e.fee||0)?'₹'+Number(e.fee).toLocaleString('en-IN'):'FREE'],['ABSTRACT',e.requires_abstract?'REQUIRED':'NOT REQUIRED'],['STATUS',e.enabled===false?'CLOSED':'OPEN']].map(x=>'<div class="detail-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');o.querySelector('.event-detail-points').innerHTML=(e.points||['Gmail and mobile verification','Registration confirmation']).map(x=>'<span><i>✦</i>'+esc(x)+'</span>').join('');o.classList.add('open');document.body.classList.add('overlay-lock')}
 
 function openEvent(key){
  current=events.find(e=>e.key===key);if(!current)return;
@@ -228,18 +228,7 @@ $('continueToPortal').addEventListener('click',async()=>{
   clearInterval(timer);
   $('creationStatus').textContent='REGISTRATION CONFIRMED • READY';
   $('successEvent').textContent=current.displayTitle||current.title;
-  const teamIds=[auth.master.masterId,...(current.verifiedTeam||[]).map(m=>m.masterId)].filter(Boolean);
-  const teamBox=$('successTeamMembers'),teamIdsBox=$('successTeamIds'),masterLabel=$('successMasterLabel');
-  if(current.team){
-    teamBox.hidden=false;
-    teamIdsBox.innerHTML=teamIds.map(x=>'<span class="team-id-chip">'+esc(x)+'</span>').join('');
-    masterLabel.textContent='TEAM LEAD MASTER ID';
-  }else{
-    teamBox.hidden=true;
-    masterLabel.textContent='MASTER ID';
-  }
-  $('registrationId').textContent=auth.master.masterId||'';
-  $('successMessage').textContent=(auth.master.masterId||'Your Master ID')+' has been successfully registered for '+(current.displayTitle||current.title)+'.';
+  $('successMessage').textContent='Your participant details have been successfully registered for '+(current.displayTitle||current.title)+'.';
   $('abstractButton').hidden=current.requires_abstract!==true;
   $('successOverlay').hidden=false;
  }catch(err){
