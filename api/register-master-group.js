@@ -52,8 +52,8 @@ async function sendConfirmations(people,mailer){
     from:`EXCELSIOR'26 Registration <${sender}>`,
     to:p.email,
     subject:"EXCELSIOR'26 — Pre-registration successful",
-    text:"Hello "+p.name+",\n\nYour EXCELSIOR'26 pre-registration has been successfully completed.\nYour Master ID: "+p.masterId+"\nUse this Master ID and your registered mobile number for event registration.\n\nThank you.",
-    html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:26px;background:#0b1010;color:#f5fff7"><h1 style="color:#8cff9e">EXCELSIOR\'26</h1><h2>Pre-registration successful</h2><p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR\'26 pre-registration has been successfully completed.</p><p><b>Your Master ID: '+esc(p.masterId)+'</b></p><p>Use this Master ID and your registered mobile number for event registration.</p><p style="color:#9eaaa0">Thank you for registering.</p></div>'
+    text:"Hello "+p.name+",\n\nYour EXCELSIOR'26 pre-registration has been successfully completed.\nUse this registered Gmail address and mobile number to access event registration and your participant profile.\n\nThank you.",
+    html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:26px;background:#0b1010;color:#f5fff7"><h1 style="color:#8cff9e">EXCELSIOR\'26</h1><h2>Pre-registration successful</h2><p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR\'26 pre-registration has been successfully completed.</p><p>Use this registered Gmail address and mobile number to access event registration and your participant profile.</p><p style="color:#9eaaa0">Thank you for registering.</p></div>'
    });sent++;
   }catch(e){console.error('group pre-registration email failed',p.email,e?.message||e)}
  }
