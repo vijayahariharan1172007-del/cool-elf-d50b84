@@ -1,5 +1,5 @@
 const crypto=require('crypto');
-const {supabase,ok,fail,getMailer,getRuntimeSetting,getRuntimeSecret}=require('../lib/server');
+const {supabase,ok,fail,getMailer,getRuntimeSecret}=require('../lib/server');
 const FEE_PER_PERSON=50;
 const normalizePhone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const normalizeEmail=v=>String(v??'').trim().toLowerCase();
@@ -42,11 +42,13 @@ async function inspectParticipants(people){
 }
 async function sendConfirmations(people,mailer){
  if(!mailer)return 0;
+ const sender=await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'');
+ if(!sender)return 0;
  let sent=0;
  for(const p of people){
   try{
    await mailer.sendMail({
-    from:"EXCELSIOR'26 Registration",
+    from:`EXCELSIOR'26 Registration <${sender}>`,
     to:p.email,
     subject:"EXCELSIOR'26 — Pre-registration successful",
     text:"Hello "+p.name+",\n\nYour EXCELSIOR'26 pre-registration has been successfully completed. You can continue to Event Registration on the EXCELSIOR website.\n\nThank you.",
