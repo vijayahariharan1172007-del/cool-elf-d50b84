@@ -20,8 +20,6 @@ const FALLBACK=[
  {key:'poster-slogan',serial:'06',title:'POSTER',description:'Register your verified Master ID for Poster.',fee:0,team:false,requires_abstract:true,enabled:true}
 ];
 let events=[...FALLBACK],current=null,auth=null;
-const normalizeId=v=>{let s=String(v??'').normalize('NFKC').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^EX26\d{6}$/.test(s))s='EX26-'+s.slice(4);return s};
-const formatId=v=>{let s=String(v??'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,11);if(/^EX26/.test(s)){let n=s.slice(4).replace(/\D/g,'').slice(0,6);return n?'EX26-'+n:'EX26'}return s};
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function showSection(id){['identityGate','portalShell','paymentGate'].forEach(x=>$(x).hidden=x!==id)}
@@ -155,11 +153,8 @@ $('backToDetails').addEventListener('click',()=>showSection('portalShell'));
 $('registrationForm').addEventListener('submit',async e=>{
  e.preventDefault();
  setFormStatus('VERIFYING REGISTERED GMAIL AND MOBILE…');
- const id=normalizeId($('masterId').value),email=String($('registeredEmail').value||'').trim().toLowerCase(),ph=phone($('mobile').value);
- $('masterId').value=id;$('mobile').value=ph;
- if(!/^EX26-\d{6}$/.test(id))return setFormStatus('Enter a valid Master ID in the format EX26-XXXXXX.');
- if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email))return setFormStatus('Enter the registered Gmail address.');
- if(!/^\d{10}$/.test(ph))return setFormStatus('Enter the 10-digit registered mobile number.');
+ const email=String(auth?.master?.email||'').trim().toLowerCase(),ph=phone(auth?.master?.phone);
+ if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)||!/^\d{10}$/.test(ph))return setFormStatus('Verify your registered Gmail and mobile number again.');
  let team=[];
  try{
   let identity=null;
@@ -178,13 +173,13 @@ $('registrationForm').addEventListener('submit',async e=>{
   if(current.team){
    const rows=[...document.querySelectorAll('.team-member-row')];
    if(!rows.length)throw Error('ADD AT LEAST ONE TEAM MEMBER.');
-   const seen=new Set([id]);
+   const seen=new Set([email]);
    for(const row of rows){
-    const mid=normalizeId(row.querySelector('.member-id').value),mp=phone(row.querySelector('.member-phone').value);
-    if(!/^EX26-\d{6}$/.test(mid)||!/^\d{10}$/.test(mp))throw Error('Enter a valid Master ID and registered mobile for every team member.');
-    if(seen.has(mid))throw Error('Duplicate team member Master ID: '+mid);
-    seen.add(mid);
-    const vr=await api('verify-team-member',{masterId:mid,phone:mp});
+    const em=String(row.querySelector('.member-email').value||'').trim().toLowerCase(),mp=phone(row.querySelector('.member-phone').value);
+    if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(em)||!/^\d{10}$/.test(mp))throw Error('Enter a valid registered Gmail and mobile for every team member.');
+    if(seen.has(em))throw Error('Duplicate team member Gmail: '+em);
+    seen.add(em);
+    const vr=await api('verify-team-member',{email:em,phone:mp});
     team.push({masterId:vr.master.masterId,phone:vr.master.phone,name:vr.master.name,email:vr.master.email||'',year:vr.master.year||''});
    }
   }
