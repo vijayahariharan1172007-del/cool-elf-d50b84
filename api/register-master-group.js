@@ -75,14 +75,14 @@ module.exports=async(req,res)=>{
   const utr=String(body.utr||'').trim();
   if(inspected.total>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(utr))return fail(res,400,'Enter a valid 6–40 character UTR / transaction reference.');
   const newPeople=people.filter((p,i)=>inspected.results[i].status==='new');
-  const rows=[];const newIds=new Map();
+  const rows=[];const newIds=new Map();const generatedIds=new Set();
   for(const p of newPeople){
    let masterId='',found=false;
    for(let attempt=0;attempt<12;attempt++){
     const candidate='EX26-'+String(crypto.randomInt(0,1000000)).padStart(6,'0');
     const exists=await supabase.from('master_registrations').select('id').eq('master_id',candidate).maybeSingle();
     if(exists.error)throw exists.error;
-    if(!exists.data){masterId=candidate;found=true;break}
+    if(!exists.data&&!generatedIds.has(candidate)){masterId=candidate;generatedIds.add(candidate);found=true;break}
    }
    if(!found)throw new Error('Unable to generate a unique registration reference. Please try again.');
    newIds.set(p.email,masterId);rows.push({master_id:masterId,full_name:p.name,email:p.email,phone:p.phone,year:p.year,pre_utr:utr||null,pre_payment_status:'submitted',pre_registration_status:'pending',email_verified:false,phone_verified:false});
