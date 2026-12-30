@@ -1,6 +1,6 @@
 const crypto=require('crypto');
 const {supabase,ok,fail,getMailer,getRuntimeSecret}=require('../lib/server');
-const FEE_PER_PERSON=50;
+const FEE_PER_PERSON=50;\nasync function getPaymentUpiId(){const r=await supabase.from('system_settings').select('value_json').eq('key','payment_upi_id').maybeSingle();if(r.error)throw r.error;const value=r.data?.value_json;return typeof value==='string'?value:String(value?.upi_id||'').trim();}
 const normalizePhone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const normalizeEmail=v=>String(v??'').trim().toLowerCase();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -68,7 +68,7 @@ module.exports=async(req,res)=>{
   const pre=await supabase.from('registration_portals').select('enabled').eq('key','pre-registration').maybeSingle();
   if(!pre.data||!pre.data.enabled)return fail(res,503,'Pre-registration is currently unavailable.');
   const inspected=await inspectParticipants(people);
-  if(body.action==='check')return ok(res,{ok:true,results:inspected.results.map(({index,status})=>({index,status})),newCount:inspected.newCount,total:inspected.total,feePerPerson:FEE_PER_PERSON});
+  if(body.action==='check'){const upiId=inspected.total>0?await getPaymentUpiId():null;return ok(res,{ok:true,results:inspected.results.map(({index,status})=>({index,status})),newCount:inspected.newCount,total:inspected.total,feePerPerson:FEE_PER_PERSON,upiId});}
   if(body.action!=='submit')return fail(res,400,'Unsupported registration action.');
   const expected=Number(body.expectedTotal);
   if(!Number.isInteger(expected)||expected!==inspected.total)return fail(res,409,'Participant registration status changed. Please review the updated fee before continuing.');
