@@ -51,7 +51,7 @@ async function sendConfirmations(people,mailer){
     from:`EXCELSIOR'26 Registration <${sender}>`,
     to:p.email,
     subject:"EXCELSIOR'26 — Pre-registration successful",
-    text:"Hello "+p.name+",\n\nYour EXCELSIOR'26 pre-registration has been successfully completed. You can continue to Event Registration on the EXCELSIOR website.\n\nThank you.",
+    text:"Hello "+p.name+",\n\nYour EXCELSIOR'26 pre-registration has been successfully completed.\nYour Master ID: "+p.masterId+"\nUse this Master ID and your registered mobile number for event registration.\n\nThank you.",
     html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:26px;background:#0b1010;color:#f5fff7"><h1 style="color:#8cff9e">EXCELSIOR\'26</h1><h2>Pre-registration successful</h2><p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR\'26 pre-registration has been successfully completed.</p><p>You can now continue to <b>Event Registration</b> on the EXCELSIOR website.</p><p style="color:#9eaaa0">Thank you for registering.</p></div>'
    });sent++;
   }catch(e){console.error('group pre-registration email failed',p.email,e?.message||e)}
@@ -75,7 +75,7 @@ module.exports=async(req,res)=>{
   const utr=String(body.utr||'').trim();
   if(inspected.total>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(utr))return fail(res,400,'Enter a valid 6–40 character UTR / transaction reference.');
   const newPeople=people.filter((p,i)=>inspected.results[i].status==='new');
-  const rows=[];
+  const rows=[];const newIds=new Map();
   for(const p of newPeople){
    let masterId='',found=false;
    for(let attempt=0;attempt<12;attempt++){
@@ -85,14 +85,15 @@ module.exports=async(req,res)=>{
     if(!exists.data){masterId=candidate;found=true;break}
    }
    if(!found)throw new Error('Unable to generate a unique registration reference. Please try again.');
-   rows.push({master_id:masterId,full_name:p.name,email:p.email,phone:p.phone,year:p.year,pre_utr:inspected.total?utr:null,pre_payment_status:inspected.total?'submitted':'not_required',pre_registration_status:'pending',email_verified:false,phone_verified:false});
+   newIds.set(p.email,masterId);rows.push({master_id:masterId,full_name:p.name,email:p.email,phone:p.phone,year:p.year,pre_utr:utr||null,pre_payment_status:'submitted',pre_registration_status:'pending',email_verified:false,phone_verified:false});
   }
   if(rows.length){
    const inserted=await supabase.from('master_registrations').insert(rows);
    if(inserted.error){if(inserted.error.code==='23505')return fail(res,409,'A participant was registered at the same time. Please refresh and check the details again.');throw inserted.error}
   }
+  const registeredPeople=people.map((p,i)=>({...p,masterId:newIds.get(p.email)||inspected.results[i].masterId}));
   const mailer=await getMailer();
-  const emailSentCount=await sendConfirmations(people,mailer);
+  const emailSentCount=await sendConfirmations(registeredPeople,mailer);
   return ok(res,{ok:true,registeredCount:people.length,newCount:newPeople.length,existingCount:people.length-newPeople.length,emailSentCount,feePaid:inspected.total,registrationComplete:true});
  }catch(e){
   console.error('register-master-group',e);
