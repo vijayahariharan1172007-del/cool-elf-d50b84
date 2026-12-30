@@ -57,7 +57,7 @@ function startSessionWatch(){
   if(!valid){
    clearInterval(sessionWatchTimer);
    sessionWatchTimer=null;
-   alert('Your Master ID verification session has expired. Please verify again to continue.');
+   alert('Your participant verification session has expired. Please verify again to continue.');
    window.location.replace('already-registered.html?return=registration-portals.html');
   }
  },15000);
@@ -113,8 +113,8 @@ function openEvent(key){
  current=events.find(e=>e.key===key);if(!current)return;
  $('portalSerial').textContent=current.serial||'01';
  $('portalTitle').textContent=current.displayTitle||current.title;
- $('portalSubtitle').textContent=current.team?'TEAM EVENT • MASTER ID VERIFICATION':'EVENT REGISTRATION • MASTER ID VERIFICATION';
- $('portalDescription').textContent=current.description||'Enter your Master ID and registered mobile number to register for this event.';
+ $('portalSubtitle').textContent=current.team?'TEAM EVENT • PARTICIPANT VERIFICATION':'EVENT REGISTRATION • PARTICIPANT VERIFICATION';
+ $('portalDescription').textContent=current.description||'Your registered Gmail and mobile number are used for participant verification.';
  $('masterId').value=auth?.master?.masterId||'';$('registeredEmail').value=auth?.master?.email||'';$('mobile').value=auth?.master?.phone||'';
  const verified=!!auth?.accessToken&&!!auth?.master?.masterId;
  document.querySelectorAll('#registrationForm .verify-block').forEach(x=>x.hidden=verified);
@@ -122,7 +122,7 @@ function openEvent(key){
  if(notice){
   notice.hidden=!verified;
   notice.innerHTML=verified
-   ? '<strong>✓ PARTICIPANT SESSION VERIFIED</strong><span>'+esc(auth.master.name||'Participant')+' • '+esc(auth.master.masterId)+' • '+esc(auth.master.email||'')+'</span>'
+   ? '<strong>✓ PARTICIPANT SESSION VERIFIED</strong><span>'+esc(auth.master.name||'Participant')+' • '+esc(auth.master.email||'')+' • '+esc(auth.master.phone||'')+'</span>'
    : '';
  }
  $('teamFields').hidden=!current.team;
@@ -139,7 +139,7 @@ function addMember(){
  if(list.children.length>=5){setFormStatus('Maximum 5 additional team members allowed.');return}
  const n=list.children.length+1,row=document.createElement('div');
  row.className='team-member-row';
- row.innerHTML='<div class="verify-head"><span>TEAM MEMBER '+n+'</span><b>MASTER ID + MOBILE</b></div><label>MASTER ID<input class="member-id" type="text" maxlength="11" placeholder="EX26-000000" autocomplete="off"></label><label>REGISTERED MOBILE NUMBER<input class="member-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit registered mobile"></label><button class="portal-btn remove-member" type="button">REMOVE MEMBER</button>';
+ row.innerHTML='<div class="verify-head"><span>TEAM MEMBER '+n+'</span><b>GMAIL + MOBILE</b></div><label>REGISTERED GMAIL<input class="member-email" type="email" placeholder="name@gmail.com" autocomplete="email"></label><label>REGISTERED MOBILE NUMBER<input class="member-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit registered mobile"></label><button class="portal-btn remove-member" type="button">REMOVE MEMBER</button>';
  row.querySelector('.remove-member').onclick=()=>{row.remove();renumber()};
  list.appendChild(row);
 }
@@ -154,7 +154,7 @@ $('backToDetails').addEventListener('click',()=>showSection('portalShell'));
 
 $('registrationForm').addEventListener('submit',async e=>{
  e.preventDefault();
- setFormStatus('VERIFYING MASTER ID, GMAIL AND REGISTERED MOBILE…');
+ setFormStatus('VERIFYING REGISTERED GMAIL AND MOBILE…');
  const id=normalizeId($('masterId').value),email=String($('registeredEmail').value||'').trim().toLowerCase(),ph=phone($('mobile').value);
  $('masterId').value=id;$('mobile').value=ph;
  if(!/^EX26-\d{6}$/.test(id))return setFormStatus('Enter a valid Master ID in the format EX26-XXXXXX.');
@@ -165,13 +165,13 @@ $('registrationForm').addEventListener('submit',async e=>{
   let identity=null;
   if(auth?.accessToken){
    identity=await api('user-access',{action:'validate_session',accessToken:auth.accessToken});
-   if(!identity.sessionValid||!identity.master)throw Error('Your participant session has expired. Please verify your Master ID again.');
+   if(!identity.sessionValid||!identity.master)throw Error('Your participant session has expired. Please verify your Gmail and mobile again.');
    auth.master=identity.master;
    auth.sessionExpiresAt=Number(identity.sessionExpiresAt||auth.sessionExpiresAt);
    localStorage.setItem('exc_portal_access',JSON.stringify({accessToken:auth.accessToken,master:auth.master,expiresAt:auth.sessionExpiresAt}));
   }else{
-   identity=await api('user-access',{masterId:id,email,phone:ph});
-   if(!identity.accessToken||!identity.master)throw Error('Unable to verify this Master ID.');
+   identity=await api('user-access',{email,phone:ph});
+   if(!identity.accessToken||!identity.master)throw Error('Unable to verify your registered Gmail and mobile.');
    auth={accessToken:identity.accessToken,master:identity.master,sessionExpiresAt:Number(identity.sessionExpiresAt||Date.now()+1800000)};
    localStorage.setItem('exc_portal_access',JSON.stringify({accessToken:auth.accessToken,master:auth.master,expiresAt:auth.sessionExpiresAt}));
   }
@@ -225,7 +225,7 @@ $('continueToPortal').addEventListener('click',async()=>{
  const timer=setInterval(()=>{
   const s=$('creationStatus');
   if(s.textContent.includes('VERIFYING'))s.textContent='SECURING EVENT REGISTRATION…';
-  else if(s.textContent.includes('SECURING'))s.textContent='SAVING MASTER ID TO EVENT…';
+  else if(s.textContent.includes('SECURING'))s.textContent='SAVING PARTICIPANT TO EVENT…';
   else s.textContent='FINALISING EVENT REGISTRATION…';
  },1600);
  try{
