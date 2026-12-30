@@ -84,6 +84,14 @@ module.exports=async(req,res)=>{
       if(!filePath||!fileName)return fail(res,400,'Submission file is required');
       if(!filePath.startsWith(`${id}/${reg.event_key}/`))return fail(res,403,'Invalid submission file path');
       if(fileSize<=0||fileSize>10*1024*1024)return fail(res,400,'File must be 10 MB or smaller');
+      // Never trust the browser's size metadata: confirm the uploaded object exists and
+      // inspect its actual byte size before recording a submission.
+      const dbClient=await getSupabaseClient();
+      const stored=await dbClient.storage.from('abstract-submissions').download(filePath);
+      if(stored.error||!stored.data)return fail(res,400,'Uploaded file could not be verified. Please upload it again.');
+      const actualSize=Number(stored.data.size||0);
+      if(!Number.isFinite(actualSize)||actualSize<=0||actualSize>10*1024*1024)return fail(res,400,'Uploaded file must be 10 MB or smaller.');
+      if(actualSize!==fileSize)return fail(res,400,'Uploaded file size does not match the selected file. Please upload it again.');
       const ins=await supabase.from('abstract_submissions').insert({event_registration_id:reg.id,master_id:id,event_key:reg.event_key,event_title:reg.event,title:fileName,abstract_text:'FILE SUBMISSION',team_id:teamId,team_master_ids:teamMasterIds,file_path:filePath,file_name:fileName,file_size:fileSize,file_type:fileType,status:'submitted',submitted_at:new Date().toISOString()}).select('id').maybeSingle();
       if(ins.error){if(ins.error.code==='23505')return fail(res,409,'A submission has already been received for this event');throw ins.error;}
       const upd=await supabase.from('event_registrations').update({status:'pending'}).eq('id',reg.id).eq('status','awaiting_abstract');
