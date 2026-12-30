@@ -1,5 +1,5 @@
 const {supabase,signProof,verifyProof,ok,fail}=require('../lib/server');
-const digits=v=>String(v??'').replace(/\\D/g,'').slice(-10);
+const digits=v=>String(v??'').replace(/\D/g,'').slice(-10);
 function masterPayload(data){return {masterId:data.master_id,name:data.full_name,email:data.email,phone:data.phone,preRegistered:true,prePaymentStatus:data.pre_payment_status,preRegistrationStatus:data.pre_registration_status||'pending',officialGmailSent:!!data.official_gmail_sent_at,year:data.year||''};}
 module.exports=async(req,res)=>{try{
  if(req.method!=='POST')return fail(res,405,'Method not allowed');
@@ -15,7 +15,7 @@ module.exports=async(req,res)=>{try{
  }
  const phone=digits(b.phone??b.mobile??b.registeredMobile??b.registered_mobile);
  const email=String(b.email??b.gmail??'').trim().toLowerCase();
- if(!/^\\d{10}$/.test(phone)||!/^[a-z0-9._%+-]+@gmail\\.com$/.test(email))return fail(res,400,'Enter your registered Gmail address and 10-digit mobile number.');
+ if(!/^\d{10}$/.test(phone)||!/^[a-z0-9._%+-]+@gmail\.com$/.test(email))return fail(res,400,'Enter your registered Gmail address and 10-digit mobile number.');
  const {data,error}=await supabase.from('master_registrations').select('*').eq('email',email).limit(2);
  if(error)throw error;
  if(!data||data.length!==1)return fail(res,401,'Registration not found. Check your registered Gmail and mobile number.');
