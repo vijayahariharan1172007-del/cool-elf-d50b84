@@ -94,7 +94,6 @@ function drawSmoothTrail(){
     ctx.shadowBlur=blur; ctx.shadowColor=`rgba(${last.r},${last.g},${last.b},.9)`;
     ctx.stroke();
   };
-  drawSmoothTrail();
   path(38,.18,28);
   path(18,.62,18);
   path(6,.95,8);
