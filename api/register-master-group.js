@@ -1,6 +1,7 @@
 const crypto=require('crypto');
 const {supabase,ok,fail,getMailer,getRuntimeSecret}=require('../lib/server');
-const FEE_PER_PERSON=50;\nasync function getPaymentUpiId(){const r=await supabase.from('system_settings').select('value_json').eq('key','payment_upi_id').maybeSingle();if(r.error)throw r.error;const value=r.data?.value_json;return typeof value==='string'?value:String(value?.upi_id||'').trim();}
+const FEE_PER_PERSON=50;
+async function getPaymentUpiId(){const r=await supabase.from('system_settings').select('value_json').eq('key','payment_upi_id').maybeSingle();if(r.error)throw r.error;const value=r.data?.value_json;return typeof value==='string'?value:String(value?.upi_id||'').trim();}
 const normalizePhone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const normalizeEmail=v=>String(v??'').trim().toLowerCase();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
