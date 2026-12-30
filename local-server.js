@@ -53,15 +53,16 @@ async function handleApi(req, res, pathname) {
   try {
     const body = await readBody(req);
     const handler = require(handlerPath);
-    let statusCode = 200, payload = {};
+    let payload = {};
     const response = {
+      statusCode: 200,
       setHeader() {},
       end(value) { try { payload = JSON.parse(String(value || '{}')); } catch { payload = {}; } },
       json(value) { payload = value; },
       status(code) { statusCode = code; return response; }
     };
     await handler({ method: req.method, body, headers: req.headers, query: {}, cookies: {} }, response);
-    return send(res, statusCode, JSON.stringify(payload));
+    return send(res, Number(response.statusCode || 200), JSON.stringify(payload));
   } catch (error) {
     return send(res, error.status || 500, JSON.stringify({ ok: false, error: error.status ? error.message : 'Local API request failed' }));
   }
