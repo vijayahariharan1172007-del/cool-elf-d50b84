@@ -129,7 +129,7 @@ function openEvent(key){
  if(current.team)addMember();
  setFormStatus('');
  showSection('portalShell');
- setTimeout(()=>$('masterId').focus(),50);
+ setTimeout(()=>$('teamList').querySelector('.member-email')?.focus(),50);
 }
 
 function addMember(){
