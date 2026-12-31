@@ -19,7 +19,7 @@
    $('abstractUserId').textContent=auth.master.email||'';
    const list=$('abstractEventList');
    if(!r.events?.length){list.innerHTML='<div class="identity-card"><h3>SUBMISSION NOT AVAILABLE</h3><p>You can submit only for an event where Abstract Submission was selected during registration.</p></div>';}
-   else{list.innerHTML=r.events.map((e,i)=>`<button class="abstract-event" type="button" data-key="${e.eventKey}"><span>${String(i+1).padStart(2,'0')}</span><b>${e.eventTitle}</b><small>${e.submitted?'SUBMISSION ALREADY RECEIVED':'SUBMISSION SELECTED'}</small><i>→</i></button>`).join('');list.querySelectorAll('.abstract-event').forEach(btn=>btn.onclick=()=>openEditor(r.events.find(e=>e.eventKey===btn.dataset.key)));}
+   else{list.innerHTML=r.events.map((e,i)=>`<button class="abstract-event" type="button" data-key="${esc(e.eventKey)}"><span>${String(i+1).padStart(2,'0')}</span><b>${esc(e.eventTitle)}</b><small>${e.submitted?'SUBMISSION ALREADY RECEIVED':'SUBMISSION SELECTED'}</small><i>→</i></button>`).join('');list.querySelectorAll('.abstract-event').forEach(btn=>btn.onclick=()=>openEditor(r.events.find(e=>e.eventKey===btn.dataset.key)));}
    setStage('events');
  }
  async function tryExistingSession(){const stored=readSession();if(!stored?.accessToken||!stored?.master?.masterId||Date.now()>=Number(stored.expiresAt||0))return false;try{const v=await sessionApi({action:'validate_session',accessToken:stored.accessToken});if(!v.sessionValid)throw Error('Session expired');auth={accessToken:stored.accessToken,master:v.master,expiresAt:Number(v.sessionExpiresAt||stored.expiresAt||0)};localStorage.setItem(accessKey,JSON.stringify(auth));await loadEligible();return true}catch(e){localStorage.removeItem(accessKey);return false;}}
